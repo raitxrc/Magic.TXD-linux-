@@ -371,9 +371,9 @@ void CRawFile::SetFileTimes( time_t atime, time_t ctime, time_t mtime )
     timeBuf.actime = atime;
     timeBuf.modtime = mtime;
 
-    auto ansiFilePath = this->m_path.convert_ansi <FSObjectHeapAllocator> ();
+    auto utf8FilePath = this->m_path.convert_utf8 <FSObjectHeapAllocator> (); // patched for Linux UTF-8 paths
 
-    int succ_code = utime( ansiFilePath.GetConstString(), &timeBuf );
+    int succ_code = utime( reinterpret_cast<const char*>( utf8FilePath.GetConstString() ), &timeBuf );
 
     if ( succ_code == -1 )
     {

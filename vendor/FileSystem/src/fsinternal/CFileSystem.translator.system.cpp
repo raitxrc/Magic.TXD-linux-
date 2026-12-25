@@ -177,9 +177,9 @@ AINLINE bool _File_Exists( filePath& path )
         return _FileWin32_DoesFileExist( path.to_char <wchar_t> () );
     }
 #elif defined(__linux__)
-    path.transform_to <char> ();
+    path.transform_to <char8_t> (); // patched for Linux UTF-8 paths
 
-    return _FileLinux_DoesFileExist( path.to_char <char> () );
+    return _FileLinux_DoesFileExist( reinterpret_cast<const char*>( path.to_char <char8_t> () ) );
 #else
 #error Missing implementation for _File_Exists
 #endif //OS DEPENDANT CODE
@@ -518,9 +518,9 @@ CFile* CSystemFileTranslator::GenOpen( const charType *path, const filesysOpenMo
 
     // TODO: support flags parameter.
 
-    output.transform_to <char> ();
+    output.transform_to <char8_t> (); // patched for Linux UTF-8 paths
 
-    int fileIndex = open( output.c_str(), linux_flags, 0777 );
+    int fileIndex = open( reinterpret_cast<const char*>( output.u8_str() ), linux_flags, 0777 );
 
     if ( fileIndex < 0 )
     {
@@ -624,9 +624,9 @@ AINLINE bool _File_Stat( filePath& path, filesysStats& statsOut )
     }
     else
     {
-        path.transform_to <char> ();
+        path.transform_to <char8_t> (); // patched for Linux UTF-8 paths
 
-        iStat = _FileLinux_StatFile( path.c_str(), statsOut );
+        iStat = _FileLinux_StatFile( reinterpret_cast<const char*>( path.u8_str() ), statsOut );
     }
 
     return ( iStat == 0 );
@@ -660,9 +660,9 @@ AINLINE bool _File_GetAttributesByPath( filePath& path, filesysAttributes& attri
 
         return _FileWin32_GetFileAttributesByPath( path.w_str(), attribsOut );
 #elif defined(__linux__)
-        path.transform_to <char> ();
+        path.transform_to <char8_t> (); // patched for Linux UTF-8 paths
 
-        return _FileLinux_GetFileAttributesByPath( path.c_str(), attribsOut );
+        return _FileLinux_GetFileAttributesByPath( reinterpret_cast<const char*>( path.u8_str() ), attribsOut );
 #else
 #error Missing implementation for _File_GetAttributesByPath is-file-or-directory unknown character type check
 #endif //CROSS PLATFORM CODE
@@ -787,9 +787,9 @@ inline bool _deleteFileCallback_gen( const filePath& path )
 
         deletionSuccess = _FileWin32_DeleteFile( widePath.GetConstString() );
 #elif defined(__linux__)
-        auto ansiPath = path.convert_ansi <FSObjectHeapAllocator> ();
+        auto utf8Path = path.convert_utf8 <FSObjectHeapAllocator> (); // patched for Linux UTF-8 paths
 
-        deletionSuccess = _FileLinux_DeleteFile( ansiPath.GetConstString() );
+        deletionSuccess = _FileLinux_DeleteFile( reinterpret_cast<const char*>( utf8Path.GetConstString() ) );
 #else
 #error Missing implementation for _deleteFileCallback_gen unknown character type
 #endif
@@ -849,9 +849,9 @@ inline bool _deleteDirCallback_gen( const filePath& path, CFileTranslator *sysRo
 
         deletionSuccess = _FileWin32_DeleteDirectory( widePath.GetConstString() );
 #elif defined(__linux__)
-        auto ansiPath = path.convert_ansi <FSObjectHeapAllocator> ();
+        auto utf8Path = path.convert_utf8 <FSObjectHeapAllocator> (); // patched for Linux UTF-8 paths
 
-        deletionSuccess = _FileLinux_DeleteDirectory( ansiPath.GetConstString() );
+        deletionSuccess = _FileLinux_DeleteDirectory( reinterpret_cast<const char*>( utf8Path.GetConstString() ) );
 #else
 #error Missing implementation for _deleteDirCallback_gen unknown character type deletion
 #endif //CROSS PLATFORM CODE
@@ -1008,10 +1008,10 @@ bool CSystemFileTranslator::GenCopy( const charType *src, const charType *dst )
 
     return _FileWin32_CopyFile( source.to_char <wchar_t> (), target.to_char <wchar_t> () );
 #elif defined(__linux__)
-    target.transform_to <char> ();
-    source.transform_to <char> ();
+    target.transform_to <char8_t> (); // patched for Linux UTF-8 paths
+    source.transform_to <char8_t> ();
 
-    return _FileLinux_CopyFile( source.to_char <char> (), target.to_char <char> () );
+    return _FileLinux_CopyFile( reinterpret_cast<const char*>( source.to_char <char8_t> () ), reinterpret_cast<const char*>( target.to_char <char8_t> () ) );
 #else
 #error Missing implementation for CSystemFileTranslator::GenCopy
 #endif //CROSS PLATFORM CODE
@@ -1123,10 +1123,10 @@ bool CSystemFileTranslator::GenRename( const charType *src, const charType *dst 
 
     return _FileWin32_RenameFile( source.to_char <wchar_t> (), target.to_char <wchar_t> () );
 #elif defined(__linux__)
-    source.transform_to <char> ();
-    target.transform_to <char> ();
+    source.transform_to <char8_t> (); // patched for Linux UTF-8 paths
+    target.transform_to <char8_t> ();
 
-    return _FileLinux_RenameFile( source.to_char <char> (), target.to_char <char> () );
+    return _FileLinux_RenameFile( reinterpret_cast<const char*>( source.to_char <char8_t> () ), reinterpret_cast<const char*>( target.to_char <char8_t> () ) );
 #else
 #error Missing implementation for CSystemFileTranslator::GenRename
 #endif //CROSS PLATFORM CODE
@@ -1234,9 +1234,9 @@ AINLINE size_t _File_GetSize( filePath& fullpath )
         return (size_t)_FileWin32_GetFileSize( fullpath.to_char <wchar_t> () );
     }
 #elif defined(__linux__)
-    fullpath.transform_to <char> ();
+    fullpath.transform_to <char8_t> (); // patched for Linux UTF-8 paths
 
-    return (size_t)_FileLinux_GetFileSize( fullpath.to_char <char> () );
+    return (size_t)_FileLinux_GetFileSize( reinterpret_cast<const char*>( fullpath.to_char <char8_t> () ) );
 #else
 #error Missing implementation for _File_GetSize method
 #endif //CROSS PLATFORM CODE
@@ -1349,9 +1349,9 @@ bool CSystemFileTranslator::OnConfirmDirectoryChange( const translatorPathResult
 
     m_curDirHandle = dir;
 #elif defined(__linux__)
-    absPath.transform_to <char> ();
+    absPath.transform_to <char8_t> (); // patched for Linux UTF-8 paths
 
-    DIR *dir = opendir( absPath.c_str() );
+    DIR *dir = opendir( reinterpret_cast<const char*>( absPath.u8_str() ) );
 
     if ( dir == nullptr )
         return false;

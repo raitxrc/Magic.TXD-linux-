@@ -1893,6 +1893,24 @@ public:
         return ansiOut;
     }
 
+    // Patched for Linux: UTF-8 conversion counterpart of convert_ansi.
+    // POSIX filenames are byte strings; UTF-8 preserves non-ASCII names
+    // (convert_ansi replaces codepoints >= 255 with '_').
+    template <MemoryAllocator subAllocatorType, typename otherExceptMan = exceptMan, typename... Args>
+    inline eir::String <char8_t, subAllocatorType, otherExceptMan> convert_utf8( Args&&... allocArgs ) const
+    {
+        eir::String <char8_t, subAllocatorType, otherExceptMan> utf8Out( nullptr, 0, std::forward <Args> ( allocArgs )... );
+
+        if ( stringProvider *provider = this->data.strData )
+        {
+            auto utf8Conv = provider->ToUTF8();
+
+            utf8Out.Append( utf8Conv.c_str(), utf8Conv.size() );
+        }
+
+        return utf8Out;
+    }
+
     template <MemoryAllocator subAllocatorType, typename otherExceptMan = exceptMan, typename... Args>
     inline eir::String <wchar_t, subAllocatorType, otherExceptMan> convert_unicode( Args&&... allocArgs ) const
     {

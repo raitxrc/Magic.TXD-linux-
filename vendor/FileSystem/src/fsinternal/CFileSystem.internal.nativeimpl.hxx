@@ -464,9 +464,9 @@ struct linux_fsitem_iterator
 
     AINLINE linux_fsitem_iterator( filePath absDirPath ) : absDirPath( std::move( absDirPath ) )
     {
-        auto ansiPath = this->absDirPath.convert_ansi <FSObjectHeapAllocator> ();
+        auto utf8Path = this->absDirPath.convert_utf8 <FSObjectHeapAllocator> (); // patched for Linux UTF-8 paths
 
-        this->iter = opendir( ansiPath.GetConstString() );
+        this->iter = opendir( reinterpret_cast<const char*>( utf8Path.GetConstString() ) );
     }
     AINLINE linux_fsitem_iterator( const linux_fsitem_iterator& ) = delete;
 
@@ -497,11 +497,11 @@ struct linux_fsitem_iterator
 
         filePath path = this->absDirPath;
         path += entry->d_name;
-        path.transform_to <char> ();
+        path.transform_to <char8_t> (); // patched for Linux UTF-8 paths
 
         struct stat entry_stats;
 
-        if ( stat( path.c_str(), &entry_stats ) == 0 )
+        if ( stat( reinterpret_cast<const char*>( path.u8_str() ), &entry_stats ) == 0 )
         {
             info_data data;
 

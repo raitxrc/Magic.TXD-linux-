@@ -21,10 +21,10 @@
 inline bool _File_CreateDirectory( const filePath& thePath )
 {
 #ifdef __linux__
-    auto ansiPath = thePath.convert_ansi <FSObjectHeapAllocator> ();
+    auto utf8Path = thePath.convert_utf8 <FSObjectHeapAllocator> (); // patched for Linux UTF-8 paths
 
     // 0777 stands for all priviledges.
-    if ( mkdir( ansiPath.GetConstString(), 0777 ) == 0 )
+    if ( mkdir( reinterpret_cast<const char*>( utf8Path.GetConstString() ), 0777 ) == 0 )
         return true;
 
     switch( errno )
