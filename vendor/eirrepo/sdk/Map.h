@@ -127,9 +127,9 @@ private:
     }
     inline ~Node( void ) noexcept = default;
 
+public: // patched for GCC>=14: Map member functions need access
     keyType key;
     valueType value;
-
     AVLNode sortedByKeyNode;
 };
 

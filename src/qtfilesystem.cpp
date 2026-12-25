@@ -18,6 +18,8 @@
 #include <QtCore/private/qabstractfileengine_p.h>
 
 #include <qdatetime.h>
+#include <QCoreApplication> // patched: handler must bypass system paths
+#include <QDir>
 
 #include <sdk/GlobPattern.h>
 
@@ -1187,6 +1189,38 @@ struct FileSystemQtFileEngineHandler : public QAbstractFileEngineHandler
             // TODO: actually check for qrc:// aswell.
             if ( fpFileName.compareCharAt( ':', 0 ) == false )
             {
+                // Patched for dynamic-Qt Linux builds: let the default Qt
+                // file engine handle absolute paths outside the application
+                // directory (Qt platform/image plugin discovery under
+                // /usr/lib/qt/plugins, fonts, caches, user-selected files).
+                // Our virtual file system only serves application-relative
+                // resources and paths inside the app directory. (With the
+                // statically linked Qt used upstream this never surfaced,
+                // because no plugin files were ever read from disk.)
+                // NOTE: do not use QDir::isAbsolutePath/QFileInfo here - they
+                // re-enter this handler through QFileInfo construction and
+                // recurse until the stack blows. Check the first char and
+                // guard the cached application dir lookup instead.
+                if ( fileName.size() > 0 && fileName.at( 0 ) == QLatin1Char( '/' ) )
+                {
+                    static QString cachedAppDir;
+                    static bool appDirCached = false;
+                    static bool inAppDirLookup = false;
+
+                    if ( !appDirCached && !inAppDirLookup )
+                    {
+                        inAppDirLookup = true;
+                        cachedAppDir = QCoreApplication::applicationDirPath();
+                        appDirCached = true;
+                        inAppDirLookup = false;
+                    }
+
+                    if ( inAppDirLookup || cachedAppDir.isEmpty() || !fileName.startsWith( cachedAppDir ) )
+                    {
+                        return nullptr;
+                    }
+                }
+
                 return new FileSystemQtFileEngine( std::move( fpFileName ) );
             }
         }

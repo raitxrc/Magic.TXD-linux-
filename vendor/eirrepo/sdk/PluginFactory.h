@@ -1112,6 +1112,53 @@ public:
         return resultObject;
     }
 
+    // Patched for GCC>=14 / newer eirrepo: compat for pipeline base-constructor
+    // objects (defconstr_fact_pipeline_base) used by PluginHelpers.
+    template <typename baseConstrType, typename... fwdArgs>
+    inline classType* ConstructPlacementExObj( void *classMem, baseConstrType& baseConstr, fwdArgs&&... args )
+    {
+        classType *resultObject = nullptr;
+        classType *intermediateClassObject = baseConstr.Construct( classMem );
+
+        if ( intermediateClassObject )
+        {
+            if ( structRegistry.ConstructPluginBlock( intermediateClassObject, std::forward <constrArgs> ( args )... ) )
+                resultObject = intermediateClassObject;
+            else
+                intermediateClassObject->~classType();
+        }
+
+        if ( resultObject )
+        {
+            this->data.aliveClasses++;
+        }
+
+        return resultObject;
+    }
+
+    // Patched: alloc + placement-construct via a base-constructor object
+    // (legacy API used by rwlib's rwconf.dispatch).
+    template <typename subAllocatorType, typename baseConstrType, typename... fwdArgs>
+    inline classType* ConstructTemplate( subAllocatorType& memAllocator, baseConstrType& baseConstr, fwdArgs&&... args )
+    {
+        const size_t wholeClassSize = this->GetClassSize();
+        const size_t requiredAlignment = this->GetClassAlignment();
+
+        void *classMem = memAllocator.Allocate( this, wholeClassSize, requiredAlignment );
+
+        if ( !classMem )
+            return nullptr;
+
+        classType *resultObj = this->ConstructPlacementExObj( classMem, baseConstr, std::forward <fwdArgs> ( args )... );
+
+        if ( !resultObj )
+        {
+            memAllocator.Free( this, classMem );
+        }
+
+        return resultObj;
+    }
+
     template <eir::MemoryAllocator subAllocatorType, typename... baseConstrArgs>
         requires ( eir::constructible_from <classType, baseConstrArgs...> )
     inline classType* ConstructWithAlloc( subAllocatorType& memAllocator, std::tuple <baseConstrArgs...> baseArgs, constrArgs&&... args )

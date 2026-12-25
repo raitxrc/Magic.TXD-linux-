@@ -76,6 +76,7 @@ struct rw_afterinit_t
 static optional_struct_space <PluginDependantStructRegister <rw_afterinit_t, RwInterfaceFactory_t>> rw_afterinit_reg;
 
 EngineInterface::EngineInterface( void ) :
+    typeSystem( std::tuple <EngineInterface*> ( this ), std::tuple() ), // patched: lock provider needs engine ptr at construction
     applicationName( eir::constr_with_alloc::DEFAULT, this ),
     applicationVersion( eir::constr_with_alloc::DEFAULT, this ),
     applicationDescription( eir::constr_with_alloc::DEFAULT, this )

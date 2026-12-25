@@ -109,8 +109,8 @@ private:
     }
     inline ~ValueNode( void ) noexcept = default;
 
+public: // patched for GCC>=14: Set member functions need access
     valueType value;
-
     AVLNode sortedByValueNode;
 };
 

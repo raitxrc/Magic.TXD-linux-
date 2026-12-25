@@ -40,12 +40,12 @@ struct rwConfigDispatchEnv
 
             cfg_block_constructor constr( this->engineInterface );
 
-            rwConfigBlock *cfgBlock = cfgEnv->configFactory.ConstructPlacementEx( objMem, constr );
+            rwConfigBlock *cfgBlock = cfgEnv->configFactory.ConstructPlacementExObj( objMem, constr ); // patched: tuple overload mismatch
 
             return ( cfgBlock != nullptr );
         }
 
-        void OnPluginDestruct( CExecThread *theThread, threadPluginOffset pluginOffset, threadPluginDescriptor pluginId ) override
+        void OnPluginDestruct( CExecThread *theThread, threadPluginOffset pluginOffset, threadPluginDescriptor pluginId ) noexcept override // patched: noexcept in new API
         {
             rwConfigBlock *cfgBlock = (rwConfigBlock*)theThread->ResolvePluginMemory( pluginOffset );
             
@@ -55,12 +55,20 @@ struct rwConfigDispatchEnv
             cfgEnv->configFactory.DestroyPlacement( cfgBlock );
         }
 
-        bool OnPluginAssign( CExecThread *dstThread, const CExecThread *srcThread, threadPluginOffset pluginOffset, threadPluginDescriptor pluginId ) override
+        bool OnPluginCopyAssign( CExecThread *dstThread, const CExecThread *srcThread, threadPluginOffset pluginOffset, threadPluginDescriptor pluginId ) override // patched: split from OnPluginAssign
         {
             rwConfigBlock *dstBlock = (rwConfigBlock*)dstThread->ResolvePluginMemory( pluginOffset );
             const rwConfigBlock *srcBlock = (const rwConfigBlock*)srcThread->ResolvePluginMemory( pluginOffset );
 
-            return cfgEnv->configFactory.Assign( dstBlock, srcBlock );
+            return cfgEnv->configFactory.CopyAssign( dstBlock, srcBlock );
+        }
+
+        bool OnPluginMoveAssign( CExecThread *dstThread, CExecThread *srcThread, threadPluginOffset pluginOffset, threadPluginDescriptor pluginId ) override
+        {
+            rwConfigBlock *dstBlock = (rwConfigBlock*)dstThread->ResolvePluginMemory( pluginOffset );
+            rwConfigBlock *srcBlock = (rwConfigBlock*)srcThread->ResolvePluginMemory( pluginOffset );
+
+            return cfgEnv->configFactory.MoveAssign( dstBlock, srcBlock );
         }
 
         EngineInterface *engineInterface;
@@ -257,7 +265,7 @@ void AssignThreadedRuntimeConfig( Interface *intf )
     if ( threadedCfg->enableThreadedConfig == false )
     {
         // First get us a private copy of the global configuration.
-        bool couldSet = cfgEnv->configFactory.Assign( threadedCfg, cfgDispatch->globalCfg );
+        bool couldSet = cfgEnv->configFactory.CopyAssign( threadedCfg, cfgDispatch->globalCfg );
 
         if ( !couldSet )
         {

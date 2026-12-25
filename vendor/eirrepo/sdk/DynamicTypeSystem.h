@@ -123,7 +123,9 @@ private:
     // Lock provider for MT support.
     typedef typename lockProvider_t::rwlock rwlock;
 
+public: // patched for GCC>=14: rwlib sets lockProvider fields directly
     [[no_unique_address]] lockProvider_t lockProvider;
+private:
 
     // Lock used when using fields of the type system itself.
     rwlock *mainLock;
@@ -158,7 +160,11 @@ public:
         noexcept(eir::nothrow_constructible_from <lockProvider_t, lockProviderArgs...> && eir::nothrow_constructible_from <allocatorType, allocArgs...>)
         : lockProvider( std::make_from_tuple <lockProvider_t> ( std::move( lpArgs ) ) ), allocMan( std::make_from_tuple <allocatorType> ( std::move( a_args ) ) )
     {
-        this->mainLock = this->lockProvider.CreateLock();
+        // Patched for legacy rwlib: do NOT create the main lock eagerly.
+        // rwlib creates it lazily via InitializeLockProvider() from its
+        // rw_afterinit plugin, because CreateLock() allocates through the
+        // engine threading plugin which is constructed after this object.
+        this->mainLock = nullptr;
     }
     inline DynamicTypeSystem( void ) noexcept requires ( eir::nothrow_constructible_from <lockProvider_t> && eir::nothrow_constructible_from <allocatorType> )
         : DynamicTypeSystem( std::tuple(), std::tuple() )
@@ -209,6 +215,13 @@ public:
         right.mainLock = nullptr;
 
         return *this;
+    }
+
+    // Patched compat: legacy rwlib calls this after fixing up lockProvider fields.
+    inline void InitializeLockProvider( void )
+    {
+        if ( !this->mainLock )
+            this->mainLock = this->lockProvider.CreateLock();
     }
 
     inline void Shutdown( void )
@@ -303,21 +316,50 @@ public:
         // Methods for dynamic non-RTTI lifetime management.
         virtual void Construct( void *mem, systemPointer_t *sysPtr, void *construct_params ) const = 0;
         virtual void CopyConstruct( void *mem, const void *srcMem ) const = 0;
-        virtual void MoveConstruct( void *mem, void *srcMem ) const = 0;
-        virtual void Destruct( void *mem ) const noexcept = 0;
+        // Patched for GCC>=14: default copy-based fallbacks so legacy
+        // derived interfaces (rwlib) that never implemented move ops
+        // are not abstract.
+        virtual void MoveConstruct( void *mem, void *srcMem ) const
+        {
+            CopyConstruct( mem, srcMem );
+        }
+        virtual void Destruct( void *mem ) const = 0; // patched: drop noexcept for legacy derived overrides
 
         // Methods for data assignment, in case of dynamic non-RTTI operation.
-        virtual void CopyAssign( void *mem, const void *srcMem ) const = 0;
-        virtual void MoveAssign( void *mem, void *srcMem ) const = 0;
+        virtual void CopyAssign( void *mem, const void *srcMem ) const
+        {
+            Destruct( mem );
+            CopyConstruct( mem, srcMem );
+        }
+        virtual void MoveAssign( void *mem, void *srcMem ) const
+        {
+            Destruct( mem );
+            MoveConstruct( mem, srcMem );
+        }
 
         // The type size of objects is assumed to be an IMMUTABLE property.
         // Changing the type size of an object leads to undefined behavior.
-        virtual size_t GetTypeSize( systemPointer_t *sysPtr, void *construct_params ) const noexcept = 0;
-        virtual size_t GetTypeSizeByObject( systemPointer_t *sysPtr, const void *mem ) const noexcept = 0;
+        virtual size_t GetTypeSize( systemPointer_t *sysPtr, void *construct_params ) const = 0;
+        virtual size_t GetTypeSizeByObject( systemPointer_t *sysPtr, const void *mem ) const = 0;
 
         // Alignment has to be the same across the board because we need to have the ability to retrieve
         // the object from the type struct without knowing the object itself.
-        virtual size_t GetTypeAlignment( systemPointer_t *sysPtr ) const noexcept = 0;
+        virtual size_t GetTypeAlignment( systemPointer_t *sysPtr ) const noexcept
+        {
+            // Patched: default forwards to the legacy 2-arg overload.
+            return GetTypeAlignment( sysPtr, nullptr );
+        }
+        // Compat overloads for legacy derived interfaces (rwlib/PluginHelpers).
+        virtual size_t GetTypeAlignment( systemPointer_t *sysPtr, void *construct_params ) const
+        {
+            (void)construct_params;
+            return GetTypeAlignment( sysPtr );
+        }
+        virtual size_t GetTypeAlignmentByObject( systemPointer_t *sysPtr, const void *mem ) const
+        {
+            (void)mem;
+            return GetTypeAlignment( sysPtr );
+        }
     };
 
     // THREAD-SAFE, because it is an IMMUTABLE struct.
@@ -448,8 +490,10 @@ public:
     private:
         DynamicTypeSystem *typeSys;
 
+public: // patched for GCC>=14: rwlib reads these directly
         const char *name;   // name of this type
         typeInterface *tInterface;  // type construction information
+private:
 
         unsigned long refCount;    // number of entities that use this type
 
@@ -772,7 +816,7 @@ public:
     {
         struct typeInfoStruct final : commonTypeInfoStruct <structTypeTypeInterface>
         {
-            AINLINE typeInfoStruct( constrArgs&&... args ) : commonTypeInfoStruct( std::forward <constrArgs> ( args )... )
+            AINLINE typeInfoStruct( constrArgs&&... args ) : commonTypeInfoStruct <structTypeTypeInterface> ( std::forward <constrArgs> ( args )... ) // patched for GCC>=14
             {
                 return;
             }
@@ -2501,13 +2545,13 @@ public:
     }
 
     // THREAD-SAFE, because local atomic operation.
-    static inline void* GetObjectFromTypeStruct( GenericRTTI *rtObj, size_t objAlignment ) noexcept
+    static inline void* GetObjectFromTypeStruct( GenericRTTI *rtObj, size_t objAlignment = alignof(GenericRTTI) ) noexcept // patched: default for legacy 1-arg callers
     {
         return (void*)ALIGN_SIZE( (size_t)( rtObj + 1 ), objAlignment );
     }
 
     // THREAD-SAFE, because local atomic operation.
-    static inline const void* GetConstObjectFromTypeStruct( const GenericRTTI *rtObj, size_t objAlignment ) noexcept
+    static inline const void* GetConstObjectFromTypeStruct( const GenericRTTI *rtObj, size_t objAlignment = alignof(GenericRTTI) ) noexcept // patched: default for legacy 1-arg callers
     {
         return (const void*)ALIGN_SIZE( (size_t)( rtObj + 1 ), objAlignment );
     }

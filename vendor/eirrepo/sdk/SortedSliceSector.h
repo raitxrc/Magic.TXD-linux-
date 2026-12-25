@@ -183,7 +183,7 @@ public:
     AINLINE SortedSliceSector& operator = ( const SortedSliceSector& ) = delete;
     AINLINE SortedSliceSector& operator = ( SortedSliceSector&& right ) noexcept
     {
-        this->avlSliceTree = std::move( right.avlSliceTree );
+        this->data.avlSliceTree = std::move( right.data.avlSliceTree );
 
         this->data.opt() = std::move( right.data.opt() );
 

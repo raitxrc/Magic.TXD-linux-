@@ -125,7 +125,7 @@ typePluginOffset_t RegisterTypePlugin( Interface *rwEngine, const char *typeName
             return this->wrapped->OnPluginConstruct( langobj, pluginOff, desc, rwEngine );
         }
 
-        void OnPluginDestruct( GenericRTTI *rtobj, RwTypeSystem::pluginOffset_t pluginOff, RwTypeSystem::pluginDescriptor pluginId, EngineInterface *rwEngine ) override
+        void OnPluginDestruct( GenericRTTI *rtobj, RwTypeSystem::pluginOffset_t pluginOff, RwTypeSystem::pluginDescriptor pluginId, EngineInterface *rwEngine ) noexcept override // patched: noexcept in new API
         {
             typePluginDescriptor desc( this->typeName );
             void *langobj = RwTypeSystem::GetObjectFromTypeStruct( rtobj );
@@ -133,7 +133,7 @@ typePluginOffset_t RegisterTypePlugin( Interface *rwEngine, const char *typeName
             this->wrapped->OnPluginDestruct( langobj, pluginOff, desc, rwEngine );
         }
 
-        bool OnPluginAssign( GenericRTTI *dstRtobj, const GenericRTTI *srcRtobj, RwTypeSystem::pluginOffset_t pluginOff, RwTypeSystem::pluginDescriptor pluginId, EngineInterface *rwEngine ) override
+        bool OnPluginCopyAssign( GenericRTTI *dstRtobj, const GenericRTTI *srcRtobj, RwTypeSystem::pluginOffset_t pluginOff, RwTypeSystem::pluginDescriptor pluginId, EngineInterface *rwEngine ) override // patched: split from OnPluginAssign
         {
             typePluginDescriptor desc( this->typeName );
             void *dstLangobj = RwTypeSystem::GetObjectFromTypeStruct( dstRtobj );
@@ -142,7 +142,16 @@ typePluginOffset_t RegisterTypePlugin( Interface *rwEngine, const char *typeName
             return this->wrapped->OnPluginAssign( dstLangobj, srcLangobj, pluginOff, desc, rwEngine );
         }
 
-        void DeleteOnUnregister( void ) override
+        bool OnPluginMoveAssign( GenericRTTI *dstRtobj, GenericRTTI *srcRtobj, RwTypeSystem::pluginOffset_t pluginOff, RwTypeSystem::pluginDescriptor pluginId, EngineInterface *rwEngine ) override
+        {
+            typePluginDescriptor desc( this->typeName );
+            void *dstLangobj = RwTypeSystem::GetObjectFromTypeStruct( dstRtobj );
+            const void *srcLangobj = RwTypeSystem::GetConstObjectFromTypeStruct( srcRtobj );
+
+            return this->wrapped->OnPluginAssign( dstLangobj, srcLangobj, pluginOff, desc, rwEngine );
+        }
+
+        void DeleteOnUnregister( void ) noexcept override // patched: noexcept in new API
         {
             this->wrapped->DeleteOnUnregister();
         }

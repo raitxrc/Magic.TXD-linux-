@@ -1,6 +1,10 @@
 #ifndef _INI_
 #define _INI_
 
+#include <cstring> // patched for GCC>=14: strcmp/strdup/atoi used below
+#include <cstdlib>
+#include <string.h>
+
 #include "syntax.h"
 
 #include <sdk/Vector.h>

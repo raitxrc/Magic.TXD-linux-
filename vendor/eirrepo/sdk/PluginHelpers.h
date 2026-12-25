@@ -431,7 +431,7 @@ private:
 
             factoryType *factPtr = factPipelineType::getFactory( sysPtr );
 
-            factPtr->ConstructPlacementEx( mem, constr );
+            factPtr->ConstructPlacementExObj( mem, constr ); // patched: tuple overload mismatch
         }
 
         void CopyConstruct( void *mem, const void *srcMem ) const override

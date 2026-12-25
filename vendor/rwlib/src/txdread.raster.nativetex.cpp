@@ -156,7 +156,7 @@ platformTypeNameList_t GetAvailableNativeTextureTypes( Interface *intf )
             {
                 RwTypeSystem::typeInfoBase *theType = iter.Resolve();
 
-                if ( theType->inheritsFrom == nativeTexType )
+                if ( theType->GetBaseType() == nativeTexType ) // patched: inheritsFrom is private in new eirrepo
                 {
                     registeredTypes.AddToBack( theType->name );
                 }

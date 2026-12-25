@@ -103,7 +103,7 @@ struct nativeImageTypeInterface : public RwTypeSystem::typeInterface
         native_img_constructor constr;
         constr.engineInterface = engineInterface;
 
-        NativeImagePrivate *natImg = imgEnv->nativeImgFact.ConstructPlacementEx( mem, constr );
+        NativeImagePrivate *natImg = imgEnv->nativeImgFact.ConstructPlacementExObj( mem, constr ); // patched: tuple overload mismatch
 
         try
         {

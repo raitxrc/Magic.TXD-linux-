@@ -86,6 +86,17 @@ struct typePluginInterface
         return false;
     }
 
+    // Patched compat: new eirrepo dispatch expects split copy/moveassign.
+    virtual bool OnPluginCopyAssign( void *dstObj, const void *srcObj, typePluginOffset_t pluginOffset, typePluginDescriptor pluginId, Interface *rwEngine )
+    {
+        return OnPluginAssign( dstObj, srcObj, pluginOffset, pluginId, rwEngine );
+    }
+
+    virtual bool OnPluginMoveAssign( void *dstObj, void *srcObj, typePluginOffset_t pluginOffset, typePluginDescriptor pluginId, Interface *rwEngine )
+    {
+        return OnPluginAssign( dstObj, srcObj, pluginOffset, pluginId, rwEngine );
+    }
+
     virtual void DeleteOnUnregister( void )
     {
         // Overwrite this method if unregistering should delete this class.
@@ -340,6 +351,17 @@ struct interfacePluginInterface
     {
         // Assignment of data to another plugin struct is optional.
         return false;
+    }
+
+    // Patched compat: new eirrepo dispatch expects split copy/moveassign.
+    virtual bool OnPluginCopyAssign( Interface *dstEngine, const Interface *srcEngine, interfacePluginOffset_t pluginOffset, interfacePluginDescriptor pluginId )
+    {
+        return OnPluginAssign( dstEngine, srcEngine, pluginOffset, pluginId );
+    }
+
+    virtual bool OnPluginMoveAssign( Interface *dstEngine, Interface *srcEngine, interfacePluginOffset_t pluginOffset, interfacePluginDescriptor pluginId )
+    {
+        return OnPluginAssign( dstEngine, srcEngine, pluginOffset, pluginId );
     }
 
     virtual void DeleteOnUnregister( void )

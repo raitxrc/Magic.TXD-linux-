@@ -54,7 +54,9 @@ static unsigned int _glibc_runtime_major = 0;
 static unsigned int _glibc_runtime_minor = 0;
 
 // Function dependencies on glibc.
-extern "C" void __libc_thread_freeres( void );
+// Patched for glibc >= 2.34: __libc_thread_freeres was removed from libc;
+// provide a weak no-op stub (TLS dtors are still run via __call_tls_dtors).
+extern "C" __attribute__((weak)) void __libc_thread_freeres( void ) {}
 extern "C" void __call_tls_dtors( void );
 extern "C" void _IO_enable_locks( void );
 extern "C" void __ctype_init( void );

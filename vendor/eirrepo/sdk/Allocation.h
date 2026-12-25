@@ -22,13 +22,14 @@ namespace eir
 {
 
 // Friendship resistant replacement for std::constructible_from (it is buggy as shit, woof meow).
+// Patched for GCC>=14: `new (nullptr) T(...)` is no longer accepted in requires-expressions.
 template <typename T, typename... cArgTypes>
 concept constructible_from =
-    requires ( cArgTypes&&... cArgs ) { new (nullptr) T( std::forward <cArgTypes> ( cArgs )... ); };
+    std::constructible_from <T, cArgTypes...>;
 
 template <typename T, typename... cArgTypes>
 concept nothrow_constructible_from =
-    requires ( cArgTypes&&... cArgs ) { { new (nullptr) T( std::forward <cArgTypes> ( cArgs )... ) } noexcept; };
+    std::is_nothrow_constructible <T, cArgTypes...>::value;
 
 template <typename T>
 concept trivially_moveable =
