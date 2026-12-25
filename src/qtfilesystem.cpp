@@ -1190,35 +1190,24 @@ struct FileSystemQtFileEngineHandler : public QAbstractFileEngineHandler
             if ( fpFileName.compareCharAt( ':', 0 ) == false )
             {
                 // Patched for dynamic-Qt Linux builds: let the default Qt
-                // file engine handle absolute paths outside the application
-                // directory (Qt platform/image plugin discovery under
-                // /usr/lib/qt/plugins, fonts, caches, user-selected files).
-                // Our virtual file system only serves application-relative
-                // resources and paths inside the app directory. (With the
-                // statically linked Qt used upstream this never surfaced,
-                // because no plugin files were ever read from disk.)
-                // NOTE: do not use QDir::isAbsolutePath/QFileInfo here - they
-                // re-enter this handler through QFileInfo construction and
-                // recurse until the stack blows. Check the first char and
-                // guard the cached application dir lookup instead.
+                // file engine handle ALL absolute paths.
+                // - System paths (/usr/lib/qt/plugins, fonts, caches) are
+                //   outside our virtual FS root and broke Qt plugin
+                //   discovery with dynamically linked Qt (upstream used
+                //   static Qt, so this never surfaced).
+                // - Absolute app-dir paths (languages/, resources/) also
+                //   fail in our translators: the Windows-rooted filePath
+                //   handling cannot relativize unix absolute paths against
+                //   the "//" app root, so directory listings (language
+                //   scan) came back empty and the UI showed raw keys.
+                //   The deployment files exist on disk next to the exe,
+                //   so the default engine serves them correctly.
+                // NOTE: do not use QDir::isAbsolutePath/QFileInfo here -
+                // they re-enter this handler through QFileInfo
+                // construction and recurse until the stack blows.
                 if ( fileName.size() > 0 && fileName.at( 0 ) == QLatin1Char( '/' ) )
                 {
-                    static QString cachedAppDir;
-                    static bool appDirCached = false;
-                    static bool inAppDirLookup = false;
-
-                    if ( !appDirCached && !inAppDirLookup )
-                    {
-                        inAppDirLookup = true;
-                        cachedAppDir = QCoreApplication::applicationDirPath();
-                        appDirCached = true;
-                        inAppDirLookup = false;
-                    }
-
-                    if ( inAppDirLookup || cachedAppDir.isEmpty() || !fileName.startsWith( cachedAppDir ) )
-                    {
-                        return nullptr;
-                    }
+                    return nullptr;
                 }
 
                 return new FileSystemQtFileEngine( std::move( fpFileName ) );
