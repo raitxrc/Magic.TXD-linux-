@@ -3,3 +3,6 @@ build_manual/obj/
 build_manual/lib/
 build_manual/output/
 build_manual/__pycache__/
+
+# Arch packages built by build_arch.sh
+*.pkg.tar.zst
