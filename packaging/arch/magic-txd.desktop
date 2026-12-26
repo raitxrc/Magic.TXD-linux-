@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Magic.TXD
+Comment=RenderWare texture dictionary (TXD) editor
+Exec=magic-txd
+Icon=magic-txd
+Terminal=false
+Categories=Graphics;Utility;
+Keywords=txd;texture;renderware;gta;

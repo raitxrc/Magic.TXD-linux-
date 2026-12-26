@@ -1,0 +1,50 @@
+# Maintainer: opencode
+# Magic.TXD Linux port (system Qt 5.15 build; see build_linux.sh in the
+# source tarball/packaging context).
+
+pkgname=magic-txd
+pkgver=1.2.0
+pkgrel=1
+pkgdesc="RenderWare TXD editor (Magic.TXD Linux port, system Qt)"
+arch=('x86_64')
+url="https://osdn.net/projects/magic-txd/"
+license=('GPL-3.0-or-later')
+depends=('qt5-base' 'glibc' 'gcc-libs' 'sh')
+makedepends=('gcc' 'python' 'git')
+# The versioned source tarball is produced from the git tree by
+# build_arch.sh (git archive HEAD). For publishing, replace it with a
+# release tarball / git+https source and set real sha256sums.
+source=("magic-txd-$pkgver.tar.gz"
+        "magic-txd.desktop")
+sha256sums=('SKIP'
+            'SKIP')
+options=('!debug')
+
+build() {
+    cd "$srcdir/magic-txd-$pkgver"
+    ./build_linux.sh
+}
+
+package() {
+    cd "$srcdir/magic-txd-$pkgver"
+
+    # The executable expects resources/ next to itself
+    # (applicationDirPath), so it lives in /usr/share/magic-txd with a
+    # thin launcher in /usr/bin.
+    install -Dm755 build_manual/output/magic-txd \
+        "$pkgdir/usr/share/magic-txd/magic-txd"
+
+    install -Dm755 /dev/stdin "$pkgdir/usr/bin/magic-txd" <<'EOF'
+#!/bin/sh
+exec /usr/share/magic-txd/magic-txd "$@"
+EOF
+
+    for _dir in resources languages data thumbnail; do
+        cp -r "build_manual/output/$_dir" "$pkgdir/usr/share/magic-txd/$_dir"
+    done
+
+    install -Dm644 magic-txd.desktop \
+        "$pkgdir/usr/share/applications/magic-txd.desktop"
+    install -Dm644 resources/icons/stars.png \
+        "$pkgdir/usr/share/icons/hicolor/256x256/apps/magic-txd.png"
+}
