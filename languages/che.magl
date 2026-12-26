@@ -169,6 +169,7 @@ Main.View.DispML       显示mip等级
 Main.View.ShowLog      显示日志
 Main.View.DarkThm      暗色主题
 Main.View.LightTm      白色主题
+Main.View.NightThm     夜间主题
 
 # Info     
 Main.Info.Website      咱家维基~

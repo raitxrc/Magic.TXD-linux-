@@ -173,6 +173,7 @@ Main.View.DispML         Показати міп-рівні
 Main.View.ShowLog        Відкрити лог
 Main.View.DarkThm        Темний інтерфейс
 Main.View.LightTm        Світлий інтерфейс
+Main.View.NightThm       Нічний інтерфейс
 
 # Info
 Main.Info.Website        Сайт програми

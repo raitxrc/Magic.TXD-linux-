@@ -24,8 +24,9 @@ struct themeSupportEnv
 {
     inline void Initialize( MainWindow *mainWnd )
     {
-        // Default is dark theme.
-        this->themeCurrentName = "dark";
+        // Default is night theme. (patched: blue interface as in the
+        // Windows build; must match the initial stylesheet in main.cpp)
+        this->themeCurrentName = "night";
 
         // We are the first one to be registered.
         mainWnd->RegisterThemeItem( mainWnd );

@@ -172,6 +172,7 @@ Main.View.DispML       Mostra mip-levels
 Main.View.ShowLog      Mostra avvertimenti
 Main.View.DarkThm      Tema scuro
 Main.View.LightTm      Tema chiaro
+Main.View.NightThm     Tema scuro
 
 # Info     
 Main.Info.Website      Sito web

@@ -172,6 +172,7 @@ Main.View.DispML       Mostrar mipmaps
 Main.View.ShowLog      Ver log
 Main.View.DarkThm      Tema escuro
 Main.View.LightTm      Tema claro
+Main.View.NightThm     Tema noturno
 
 # Info     
 Main.Info.Website      Website

@@ -176,6 +176,7 @@ Main.View.DispML       Lihat tingkatan-mip
 Main.View.ShowLog      Lihat log
 Main.View.DarkThm      Tema Gelap
 Main.View.LightTm      Tema Terang
+Main.View.NightThm     Tema Malam
 
 # Info
 Main.Info.Website      Situs Web

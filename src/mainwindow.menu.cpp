@@ -378,15 +378,20 @@ struct mainWindowMenuEnv : public QObject, public magicThemeAwareItem
         this->actionThemeDark->setCheckable(true);
         this->actionThemeLight = CreateMnemonicActionL( "Main.View.LightTm", this );
         this->actionThemeLight->setCheckable(true);
+        this->actionThemeNight = CreateMnemonicActionL( "Main.View.NightThm", this ); // patched: blue night theme entry
+        this->actionThemeNight->setCheckable(true);
 
         // enable needed theme in menu before connecting a slot
+        // (actual check state is synced by updateTheme() on registration)
         actionThemeDark->setChecked(true);
 
         connect(this->actionThemeDark, &QAction::triggered, this, &mainWindowMenuEnv::onToogleDarkTheme);
         connect(this->actionThemeLight, &QAction::triggered, this, &mainWindowMenuEnv::onToogleLightTheme);
+        connect(this->actionThemeNight, &QAction::triggered, this, &mainWindowMenuEnv::onToogleNightTheme);
 
         viewMenu->addAction(this->actionThemeDark);
         viewMenu->addAction(this->actionThemeLight);
+        viewMenu->addAction(this->actionThemeNight);
 
         actionQuit->setShortcut(QKeySequence::Quit);
         connect(actionQuit, &QAction::triggered, mainWnd, &MainWindow::close);
@@ -439,11 +444,19 @@ struct mainWindowMenuEnv : public QObject, public magicThemeAwareItem
         {
             this->actionThemeDark->setChecked( true );
             this->actionThemeLight->setChecked( false );
+            this->actionThemeNight->setChecked( false );
         }
         else if ( themeName == L"light" )
         {
             this->actionThemeLight->setChecked( true );
             this->actionThemeDark->setChecked( false );
+            this->actionThemeNight->setChecked( false );
+        }
+        else if ( themeName == L"night" )
+        {
+            this->actionThemeNight->setChecked( true );
+            this->actionThemeDark->setChecked( false );
+            this->actionThemeLight->setChecked( false );
         }
     }
 
@@ -471,6 +484,7 @@ public slots:
 
     void onToogleDarkTheme(bool checked);
     void onToogleLightTheme(bool checked);
+    void onToogleNightTheme(bool checked); // patched: night theme toggle
 
     void onRequestOpenWebsite(bool checked);
     void onAboutUs(bool checked);
@@ -520,6 +534,7 @@ public:
     QAction *actionShowOptions;
     QAction *actionThemeDark;
     QAction *actionThemeLight;
+    QAction *actionThemeNight; // patched: night theme action
 
     bool recheckingThemeItem;
 
@@ -1432,6 +1447,20 @@ void mainWindowMenuEnv::onToogleLightTheme(bool checked)
     else {
         this->recheckingThemeItem = true;
         this->actionThemeLight->setChecked(true);
+        this->recheckingThemeItem = false;
+    }
+}
+
+void mainWindowMenuEnv::onToogleNightTheme(bool checked) // patched: night theme toggle
+{
+    MainWindow *mainWnd = mainWindowMenuEnvRegister.get().GetBackResolve( this );
+
+    if (checked && !this->recheckingThemeItem) {
+        mainWnd->setActiveTheme(L"night");
+    }
+    else {
+        this->recheckingThemeItem = true;
+        this->actionThemeNight->setChecked(true);
         this->recheckingThemeItem = false;
     }
 }

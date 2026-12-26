@@ -175,6 +175,7 @@ Main.View.DispML         Показать мип-уровни
 Main.View.ShowLog        Открыть лог
 Main.View.DarkThm        Тёмный интерфейс
 Main.View.LightTm        Светлый интерфейс
+Main.View.NightThm       Ночной интерфейс
 
 # Info
 Main.Info.Website        Сайт программы

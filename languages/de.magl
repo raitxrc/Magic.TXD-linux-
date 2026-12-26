@@ -176,6 +176,7 @@ Main.View.DispML       Stelle Unterflächen dar
 Main.View.ShowLog      Protokoll zeigen
 Main.View.DarkThm      Dunkle Theme
 Main.View.LightTm      Helle Theme
+Main.View.NightThm     Nacht-Theme
 
 # Info     
 Main.Info.Website      Webseite

@@ -172,6 +172,7 @@ Main.View.DispML       Rodyti "mip" lygius
 Main.View.ShowLog      Rodyti registrą
 Main.View.DarkThm      Tamsi tema
 Main.View.LightTm      Šviesi tema
+Main.View.NightThm     Naktinė tema
 
 # Info     
 Main.Info.Website      Puslapis

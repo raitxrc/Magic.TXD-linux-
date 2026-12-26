@@ -325,7 +325,7 @@ int main(int argc, char *argv[])
 
         MagicTXDApplication a(argc, argv);
         {
-            QString styleSheet = styles::get(a.applicationDirPath(), "resources/dark.shell");
+            QString styleSheet = styles::get(a.applicationDirPath(), "resources/night.shell"); // patched: blue night theme is the default (as in Windows build)
 
             if ( styleSheet.isEmpty() )
             {
