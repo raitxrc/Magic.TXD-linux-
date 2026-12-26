@@ -1,9 +1,18 @@
 [Desktop Entry]
 Type=Application
+Version=1.0
 Name=Magic.TXD
+GenericName=TXD Editor
+GenericName[uk]=Редактор TXD
+GenericName[ru]=Редактор TXD
 Comment=RenderWare texture dictionary (TXD) editor
-Exec=magic-txd
+Comment[uk]=Редактор текстурних словників RenderWare (TXD)
+Comment[ru]=Редактор текстурных словарей RenderWare (TXD)
+Exec=magic-txd %F
 Icon=magic-txd
 Terminal=false
-Categories=Graphics;Utility;
+Categories=Graphics;
 Keywords=txd;texture;renderware;gta;
+MimeType=application/x-renderware-txd;
+StartupNotify=true
+StartupWMClass=magic-txd

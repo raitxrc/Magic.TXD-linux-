@@ -36,7 +36,8 @@ trap 'rm -rf "$work"' EXIT
 git archive --format=tar.gz --prefix="magic-txd-$ver/" \
     -o "$work/magic-txd-$ver.tar.gz" HEAD
 
-cp packaging/arch/PKGBUILD packaging/arch/magic-txd.desktop "$work/"
+cp packaging/arch/PKGBUILD packaging/arch/magic-txd.desktop \
+   packaging/arch/magic-txd.xml packaging/arch/icon.png "$work/"
 cd "$work"
 makepkg -f --noconfirm
 

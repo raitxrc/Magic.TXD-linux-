@@ -15,8 +15,12 @@ makedepends=('gcc' 'python' 'git')
 # build_arch.sh (git archive HEAD). For publishing, replace it with a
 # release tarball / git+https source and set real sha256sums.
 source=("magic-txd-$pkgver.tar.gz"
-        "magic-txd.desktop")
+        "magic-txd.desktop"
+        "magic-txd.xml"
+        "icon.png")
 sha256sums=('SKIP'
+            'SKIP'
+            'SKIP'
             'SKIP')
 options=('!debug')
 
@@ -45,6 +49,10 @@ EOF
 
     install -Dm644 magic-txd.desktop \
         "$pkgdir/usr/share/applications/magic-txd.desktop"
-    install -Dm644 resources/icons/stars.png \
+    # 256x256 icon; Icon=magic-txd in the desktop file resolves through
+    # the hicolor theme (pacman hooks refresh the icon/mime caches).
+    install -Dm644 icon.png \
         "$pkgdir/usr/share/icons/hicolor/256x256/apps/magic-txd.png"
+    install -Dm644 magic-txd.xml \
+        "$pkgdir/usr/share/mime/packages/magic-txd.xml"
 }
