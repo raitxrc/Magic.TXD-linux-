@@ -111,7 +111,16 @@ def main():
     libs["natexec"] = build_lib(
         "natexec", "vendor/NativeExecutive/build/NativeExecutive.cbp",
         extra_defines=[
-            "-DNATEXEC_FIRST_ENTRY_POINT", "-DNATEXEC_GLOBALMEM_OVERRIDE",
+            "-DNATEXEC_FIRST_ENTRY_POINT",
+            # NATEXEC_GLOBALMEM_OVERRIDE intentionally omitted: with the
+            # archive symbols hidden from the dynamic table (see the
+            # --exclude-libs link flag below), interposing malloc/new
+            # only inside the executable creates mixed allocators -
+            # objects allocated by exe code and freed by QtWidgets via
+            # the system operator delete corrupt the heap (observed
+            # double-free abort in AboutDialog::~AboutDialog when the
+            # welcome dialog is closed). Use the system allocator
+            # consistently; natexec's explicit allocators are unaffected.
             # NATEXEC_ENABLE_PTHREADS_IMPLEMENTATION intentionally omitted:
             # natexec's private pthread layer only supports glibc 2.31/2.32
             # (__libc_pthread_init, removed in modern glibc). Use system
