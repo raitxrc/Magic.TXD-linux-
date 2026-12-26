@@ -4,12 +4,12 @@
 
 pkgname=magic-txd
 pkgver=1.2.0
-pkgrel=3
+pkgrel=4
 pkgdesc="RenderWare TXD editor (Magic.TXD Linux port, system Qt)"
 arch=('x86_64')
 url="https://osdn.net/projects/magic-txd/"
 license=('GPL-3.0-or-later')
-depends=('qt5-base' 'glibc' 'gcc-libs' 'sh')
+depends=('qt5-base' 'qt5-wayland' 'glibc' 'gcc-libs' 'sh')
 makedepends=('gcc' 'python' 'git')
 # The versioned source tarball is produced from the git tree by
 # build_arch.sh (git archive HEAD). For publishing, replace it with a
@@ -40,6 +40,14 @@ package() {
 
     install -Dm755 /dev/stdin "$pkgdir/usr/bin/magic-txd" <<'EOF'
 #!/bin/sh
+# Prefer the native Wayland platform on Wayland sessions: with xcb
+# (XWayland) KWin iconifies our windows at startup (invisible window
+# reported after system updates), while the Wayland platform uses
+# xdg-activation and maps normally. Respect an explicit user choice.
+if [ -n "${WAYLAND_DISPLAY:-}" ] && [ -z "${QT_QPA_PLATFORM:-}" ]; then
+    QT_QPA_PLATFORM=wayland
+    export QT_QPA_PLATFORM
+fi
 exec /usr/share/magic-txd/magic-txd "$@"
 EOF
 
