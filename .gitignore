@@ -1,0 +1,5 @@
+# Linux manual build artifacts (see build_linux.sh)
+build_manual/obj/
+build_manual/lib/
+build_manual/output/
+build_manual/__pycache__/

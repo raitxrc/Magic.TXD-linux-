@@ -147,11 +147,19 @@ def main():
     options, incdirs, sources = parse_cbp(os.path.join(SRC, "build/magic-txd.cbp"))
     qt_inc = ["/usr/include/qt", "/usr/include/qt5",
               "/usr/include/qt/QtCore", "/usr/include/qt/QtGui", "/usr/include/qt/QtWidgets",
-              "/usr/include/qt5/QtCore", "/usr/include/qt5/QtGui", "/usr/include/qt5/QtWidgets"]
+              "/usr/include/qt5/QtCore", "/usr/include/qt5/QtGui", "/usr/include/qt5/QtWidgets",
+              # Debian/Ubuntu multiarch layout
+              "/usr/include/x86_64-linux-gnu/qt5",
+              "/usr/include/x86_64-linux-gnu/qt5/QtCore",
+              "/usr/include/x86_64-linux-gnu/qt5/QtGui",
+              "/usr/include/x86_64-linux-gnu/qt5/QtWidgets"]
     # Qt private headers live under a versioned dir, e.g.
     # /usr/include/qt/QtCore/5.15.19/QtCore/private/qabstractfileengine_p.h
     for pat in ("/usr/include/qt/QtCore/*", "/usr/include/qt5/QtCore/*",
-                "/usr/include/qt/QtGui/*", "/usr/include/qt/QtWidgets/*"):
+                "/usr/include/qt/QtGui/*", "/usr/include/qt/QtWidgets/*",
+                "/usr/include/x86_64-linux-gnu/qt5/QtCore/*",
+                "/usr/include/x86_64-linux-gnu/qt5/QtGui/*",
+                "/usr/include/x86_64-linux-gnu/qt5/QtWidgets/*"):
         qt_inc += sorted(glob.glob(pat))
     incdirs += qt_inc
     tasks, objs = [], []

@@ -47,6 +47,44 @@ Since Magic.TXD links statically to the Qt framework, you need to compile Qt fro
 - Ensure you have all required system packages installed (see command in the guide for Qt5.15).
 - Open a terminal in the Qt vendor directory and execute `./buildscript.sh`.
 
+#### Linux with system Qt (quick path)
+
+If you have a distro-provided Qt 5.15, you *don't* need to build the
+vendored Qt from sources. A manual build script (`build_linux.sh`)
+compiles everything from the Code::Blocks projects in this repo and
+links the system Qt instead:
+
+Requirements:
+
+- `g++` with C++20 support and `python3`, `ar` (binutils)
+- Qt 5.15 development files —
+  Arch: `qt5-base`, Debian/Ubuntu: `qtbase5-dev`
+
+```sh
+./build_linux.sh
+```
+
+This produces `build_manual/output/magic-txd` with `resources/`,
+`languages/`, `data/` and `thumbnail/` copied next to it. Run it from
+that directory:
+
+```sh
+cd build_manual/output && ./magic-txd
+```
+
+Notes:
+
+- Tested with GCC 16 on glibc 2.44 (the vendored eirrepo/rwlib
+  snapshots needed small compatibility patches for modern compilers;
+  see the git history).
+- NativeExecutive uses the system glibc pthreads (its private
+  pthread layer only supported glibc 2.31/2.32).
+- Works on X11 and Wayland (XWayland) sessions. The blue "night"
+  theme is the default; Dark/Light/Night can be switched in the
+  View menu.
+- TXD files in paths with non-ASCII (e.g. Cyrillic) characters are
+  supported.
+
 ### Step 3: Compiling Magic.TXD
 
 Open your supported IDE tool and load the build workspace/solution file from the Magic.TXD build directory.
