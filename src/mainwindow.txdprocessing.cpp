@@ -16,7 +16,10 @@
 
 bool MainWindow::openTxdFile(QString fileName, bool silent)
 {
-    rw::TexDictionary *txd = this->expensiveTasks.loadTxdFile( std::move( fileName ), silent );
+    // NOTE: do not move fileName here - it is still needed below for
+    // setCurrentFilePath (window title / save path). A moved-from
+    // QString is empty, which left "()" in the title.
+    rw::TexDictionary *txd = this->expensiveTasks.loadTxdFile( fileName, silent );
 
     if ( txd == nullptr )
         return false;

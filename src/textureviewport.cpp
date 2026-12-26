@@ -135,7 +135,10 @@ TexViewportWidget::TexViewportWidget( MainWindow *MainWnd )
     this->setWidget( contentWidget );
     this->setAlignment(Qt::AlignCenter);
 
-    this->backgroundPixmap.load( "resources/viewBackground.png" );
+    // Patched for Linux: load via absolute app path instead of a
+    // CWD-relative one (relative loads fail when the working directory
+    // is not the exe directory and go through the virtual FS handler).
+    this->backgroundPixmap.load( mainWnd->makeAppPath( "resources/viewBackground.png" ) );
 
     QScrollerProperties props;
     props.setScrollMetric( QScrollerProperties::HorizontalOvershootPolicy, QScrollerProperties::OvershootAlwaysOff );
