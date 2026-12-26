@@ -185,11 +185,17 @@ def main():
                                     "CompressonatorLib", "imagequant", "tiff",
                                     "squish", "libjpeg", "libpng", "zlib")]
     qtlibs = ["-lQt5Widgets", "-lQt5Gui", "-lQt5Core", "-lpthread", "-ldl"]
-    cmd = [CXX, "-O2", "-fPIC", "-o", exe, "-Wl,-e,_start_natexec"] + objs + link_libs + qtlibs
+    # --exclude-libs,ALL: keep symbols from static archives (vendored
+    # zlib/libpng, natexec malloc interpositions) out of the dynamic
+    # symbol table. Exporting them interposes the system libz/libpng
+    # used by Qt plugins and crashes in inflate() (observed after a
+    # system update routed Kvantum/Qt resource loading through zlib).
+    excl = ["-Wl,--exclude-libs,ALL"]
+    cmd = [CXX, "-O2", "-fPIC", "-o", exe, "-Wl,-e,_start_natexec"] + excl + objs + link_libs + qtlibs
     r = subprocess.run(cmd, capture_output=True, text=True)
     if r.returncode != 0:
         print("link with _start_natexec failed, retry plain:\n", r.stderr[-2000:])
-        cmd2 = [CXX, "-O2", "-fPIC", "-o", exe] + objs + link_libs + qtlibs
+        cmd2 = [CXX, "-O2", "-fPIC", "-o", exe] + excl + objs + link_libs + qtlibs
         r2 = subprocess.run(cmd2, capture_output=True, text=True)
         if r2.returncode != 0:
             print("LINK FAIL\n", r2.stderr[-3000:])

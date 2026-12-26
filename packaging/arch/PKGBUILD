@@ -4,7 +4,7 @@
 
 pkgname=magic-txd
 pkgver=1.2.0
-pkgrel=1
+pkgrel=2
 pkgdesc="RenderWare TXD editor (Magic.TXD Linux port, system Qt)"
 arch=('x86_64')
 url="https://osdn.net/projects/magic-txd/"
